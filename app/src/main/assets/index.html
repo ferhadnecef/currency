@@ -17,8 +17,7 @@
   --sub: #94a3b8;
   --accent: #10b981;
   --accent-text: #34d399;
-  --danger: #f87171;
-  --blur: 18px;
+  --blur: 10px;
 }
 body[data-theme="dark"] {
   --bg: #0d1117;
@@ -46,56 +45,31 @@ html, body {
   background: var(--bg);
   color: var(--text);
   font-family: system-ui, -apple-system, Roboto, sans-serif;
-  min-height: 100vh;
-  overscroll-behavior: none;
+  height: 100%;
+  overflow: hidden;
+  display: flex; flex-direction: column;
 }
 body[data-glass="liquid"], body[data-glass="matte"] {
   background-image:
     radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.16), transparent 45%),
     radial-gradient(circle at 85% 78%, rgba(56, 189, 248, 0.13), transparent 48%);
-  background-attachment: fixed;
-}
-body[data-glass="liquid"] .capsule,
-body[data-glass="liquid"] .set-card,
-body[data-glass="liquid"] .pick-row,
-body[data-glass="liquid"] .icon-btn {
-  backdrop-filter: blur(var(--blur)) saturate(180%);
-  -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 24px rgba(0, 0, 0, 0.22);
-}
-body[data-glass="matte"] .capsule,
-body[data-glass="matte"] .set-card,
-body[data-glass="matte"] .pick-row,
-body[data-glass="matte"] .icon-btn {
-  backdrop-filter: blur(var(--blur)) saturate(110%);
-  -webkit-backdrop-filter: blur(var(--blur)) saturate(110%);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
-}
-.slider-row {
-  display: flex; align-items: center; gap: 12px; margin-top: 10px;
-}
-.slider-row input[type="range"] {
-  flex: 1; accent-color: var(--accent); height: 6px;
-}
-.slider-val {
-  min-width: 42px; text-align: right; font-size: 13px; font-weight: 700; color: var(--accent-text);
-  font-variant-numeric: tabular-nums;
 }
 .topbar {
-  position: sticky; top: 0; z-index: 20;
+  flex-shrink: 0; z-index: 20;
   display: flex; align-items: center; gap: 10px;
   padding: 12px 14px;
-  background: var(--bg);
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
 }
 .icon-btn {
   width: 40px; height: 40px; border-radius: 999px;
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--text);
   display: flex; align-items: center; justify-content: center;
   cursor: pointer; flex-shrink: 0;
-  backdrop-filter: blur(var(--blur));
 }
 .icon-btn:active { transform: scale(0.93); }
 .icon-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -107,6 +81,10 @@ body[data-glass="matte"] .icon-btn {
 .title-sub { font-size: 11.5px; color: var(--sub); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .list {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
   padding: 12px 12px 28px;
   display: flex; flex-direction: column; gap: 10px;
 }
@@ -116,16 +94,26 @@ body[data-glass="matte"] .icon-btn {
   border-radius: 999px;
   background: var(--surface);
   border: 1px solid var(--border);
-  backdrop-filter: blur(var(--blur));
+  contain: layout style paint;
+  touch-action: pan-y;
   transition: border-color 0.15s, background 0.15s, transform 0.12s;
   user-select: none;
 }
-.capsule.active {
-  background: var(--surface-active);
-  border-color: var(--border-active);
-  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.2);
+body[data-glass="liquid"] .capsule,
+body[data-glass="liquid"] .set-card {
+  background: linear-gradient(135deg, var(--surface), rgba(255, 255, 255, 0.04));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(0, 0, 0, 0.18);
 }
-.capsule.dragging { opacity: 0.65; transform: scale(0.98); }
+body[data-glass="matte"] .capsule,
+body[data-glass="matte"] .set-card {
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.14);
+}
+.capsule.active {
+  background: var(--surface-active) !important;
+  border-color: var(--border-active);
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.22);
+}
+.capsule.dragging { opacity: 0.72; transform: scale(0.98); }
 
 .flag {
   width: 42px; height: 42px; border-radius: 999px;
@@ -137,7 +125,7 @@ body[data-glass="matte"] .icon-btn {
 }
 .info { flex: 1; min-width: 0; cursor: pointer; }
 .cname { font-size: 14.5px; font-weight: 650; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rates { font-size: 11px; color: var(--sub); line-height: 1.32; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rates { font-size: 11px; color: var(--sub); line-height: 1.32; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: ltr; unicode-bidi: plaintext; }
 .capsule.active .cname { color: var(--accent-text); }
 
 .amt-box {
@@ -148,13 +136,12 @@ body[data-glass="matte"] .icon-btn {
   padding: 7px 12px;
   display: flex; align-items: center;
 }
-.capsule.active .amt-box {
-  border-color: var(--border-active);
-}
+.capsule.active .amt-box { border-color: var(--border-active); }
 .amt-input {
   width: 100%; border: none; outline: none; background: transparent;
   color: var(--text); font-size: 16px; font-weight: 700;
   text-align: right; font-variant-numeric: tabular-nums;
+  direction: ltr;
 }
 .drag-handle {
   width: 24px; height: 34px; flex-shrink: 0;
@@ -169,12 +156,19 @@ body[data-glass="matte"] .icon-btn {
   background: var(--bg);
   display: flex; flex-direction: column;
   transform: translateY(100%); opacity: 0; pointer-events: none;
-  transition: transform 0.22s ease, opacity 0.18s ease;
+  transition: transform 0.2s ease, opacity 0.16s ease;
+  will-change: transform, opacity;
+}
+body[data-glass="liquid"] .modal, body[data-glass="matte"] .modal {
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.16), transparent 45%),
+    radial-gradient(circle at 85% 78%, rgba(56, 189, 248, 0.13), transparent 48%);
 }
 .modal.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
 .search-wrap {
   padding: 10px 14px;
   border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
 }
 .search-input {
   width: 100%; padding: 10px 16px;
@@ -182,7 +176,12 @@ body[data-glass="matte"] .icon-btn {
   background: var(--surface); color: var(--text);
   font-size: 14.5px; outline: none;
 }
-.modal-body { flex: 1; overflow-y: auto; padding: 10px 12px 28px; }
+.modal-body {
+  flex: 1; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  padding: 10px 12px 28px;
+}
 .sec-lbl {
   font-size: 12px; font-weight: 700; text-transform: uppercase;
   letter-spacing: 0.04em; color: var(--sub);
@@ -193,13 +192,14 @@ body[data-glass="matte"] .icon-btn {
   padding: 9px 12px; margin-bottom: 8px;
   border-radius: 999px;
   background: var(--surface); border: 1px solid var(--border);
+  contain: layout style paint;
   cursor: pointer;
 }
 .pick-row.in-list { border-color: var(--border-active); background: var(--surface-active); }
 .pick-left { flex: 1; min-width: 0; }
 .pick-name { font-size: 14px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pick-sub { font-size: 11.5px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pick-rates { text-align: right; font-size: 11px; color: var(--sub); line-height: 1.35; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.pick-rates { text-align: right; font-size: 11px; color: var(--sub); line-height: 1.35; flex-shrink: 0; font-variant-numeric: tabular-nums; direction: ltr; }
 .pick-check {
   width: 22px; height: 22px; border-radius: 999px;
   border: 1px solid var(--border);
@@ -207,9 +207,7 @@ body[data-glass="matte"] .icon-btn {
   font-size: 12px; font-weight: 700; flex-shrink: 0;
   color: transparent;
 }
-.pick-row.in-list .pick-check {
-  background: var(--accent); border-color: var(--accent); color: #fff;
-}
+.pick-row.in-list .pick-check { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 /* Settings */
 .set-card {
@@ -219,7 +217,7 @@ body[data-glass="matte"] .icon-btn {
 .set-title { font-size: 13px; font-weight: 700; color: var(--sub); margin-bottom: 10px; }
 .seg-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .seg-btn {
-  flex: 1; min-width: 72px; padding: 9px 10px;
+  flex: 1; min-width: 64px; padding: 9px 10px;
   border-radius: 999px; border: 1px solid var(--border);
   background: var(--surface-2); color: var(--text);
   font-size: 13px; font-weight: 600; cursor: pointer; text-align: center;
@@ -229,6 +227,9 @@ body[data-glass="matte"] .icon-btn {
   border-color: var(--border-active);
   color: var(--accent-text);
 }
+.slider-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.slider-row input[type="range"] { flex: 1; accent-color: var(--accent); height: 6px; }
+.slider-val { min-width: 42px; text-align: right; font-size: 13px; font-weight: 700; color: var(--accent-text); font-variant-numeric: tabular-nums; }
 .action-btn {
   width: 100%; padding: 12px; border-radius: 999px;
   border: 1px solid var(--border); background: var(--surface-2);
@@ -244,20 +245,20 @@ body[data-glass="matte"] .icon-btn {
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
-<body data-theme="amoled">
+<body data-theme="amoled" data-glass="liquid">
 
 <header class="topbar">
-  <button class="icon-btn" id="btnSettings" aria-label="Настройки">
+  <button class="icon-btn" id="btnSettings" aria-label="Settings">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
   </button>
   <div class="title-wrap">
-    <div class="title-main">Курс валюты</div>
+    <div class="title-main" id="appTitle">Курс валюты</div>
     <div class="title-sub" id="updatedLbl">Загрузка курсов...</div>
   </div>
-  <button class="icon-btn" id="btnAdd" aria-label="Добавить валюту">
+  <button class="icon-btn" id="btnAdd" aria-label="Add">
     <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
   </button>
-  <button class="icon-btn" id="btnRefresh" aria-label="Обновить">
+  <button class="icon-btn" id="btnRefresh" aria-label="Refresh">
     <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
   </button>
 </header>
@@ -267,10 +268,10 @@ body[data-glass="matte"] .icon-btn {
 <!-- Выбор валюты -->
 <section class="modal" id="pickerModal">
   <header class="topbar">
-    <button class="icon-btn" id="btnClosePicker" aria-label="Назад">
+    <button class="icon-btn" id="btnClosePicker" aria-label="Back">
       <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
     </button>
-    <div class="title-wrap"><div class="title-main">Выбор валюты</div></div>
+    <div class="title-wrap"><div class="title-main" id="pickerTitle">Выбор валюты</div></div>
   </header>
   <div class="search-wrap">
     <input class="search-input" id="pickerSearch" type="search" placeholder="Поиск валюты, кода или страны...">
@@ -281,56 +282,66 @@ body[data-glass="matte"] .icon-btn {
 <!-- Настройки -->
 <section class="modal" id="settingsModal">
   <header class="topbar">
-    <button class="icon-btn" id="btnCloseSettings" aria-label="Назад">
+    <button class="icon-btn" id="btnCloseSettings" aria-label="Back">
       <svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
     </button>
-    <div class="title-wrap"><div class="title-main">Настройки</div></div>
+    <div class="title-wrap"><div class="title-main" id="settingsTitle">Настройки</div></div>
   </header>
   <div class="modal-body">
     <div class="set-card">
-      <div class="set-title">Тема оформления</div>
-      <div class="seg-row" id="themeSeg">
-        <button class="seg-btn" data-val="amoled">AMOLED</button>
-        <button class="seg-btn" data-val="dark">Тёмная</button>
-        <button class="seg-btn" data-val="light">Светлая</button>
-        <button class="seg-btn" data-val="auto">Авто</button>
+      <div class="set-title" id="lblLang">Язык</div>
+      <div class="seg-row" id="langSeg">
+        <button class="seg-btn" data-val="ru">🇷🇺 RU</button>
+        <button class="seg-btn" data-val="az">🇦🇿 AZ</button>
+        <button class="seg-btn" data-val="tr">🇹🇷 TR</button>
+        <button class="seg-btn" data-val="ar">🇸🇦 AR</button>
+        <button class="seg-btn" data-val="en">🇬🇧 EN</button>
       </div>
     </div>
     <div class="set-card">
-      <div class="set-title">Эффект стекла</div>
+      <div class="set-title" id="lblTheme">Тема оформления</div>
+      <div class="seg-row" id="themeSeg">
+        <button class="seg-btn" data-val="amoled" id="tAmoled">AMOLED</button>
+        <button class="seg-btn" data-val="dark" id="tDark">Тёмная</button>
+        <button class="seg-btn" data-val="light" id="tLight">Светлая</button>
+        <button class="seg-btn" data-val="auto" id="tAuto">Авто</button>
+      </div>
+    </div>
+    <div class="set-card">
+      <div class="set-title" id="lblGlass">Эффект стекла</div>
       <div class="seg-row" id="glassSeg">
-        <button class="seg-btn" data-val="liquid">Жидкое</button>
-        <button class="seg-btn" data-val="matte">Матовое</button>
-        <button class="seg-btn" data-val="off">Выкл</button>
+        <button class="seg-btn" data-val="liquid" id="gLiquid">Жидкое</button>
+        <button class="seg-btn" data-val="matte" id="gMatte">Матовое</button>
+        <button class="seg-btn" data-val="off" id="gOff">Выкл</button>
       </div>
       <div class="slider-row">
-        <span style="font-size:12.5px;color:var(--sub);">Прозрачность</span>
+        <span style="font-size:12.5px;color:var(--sub);" id="lblOpacity">Прозрачность</span>
         <input id="glassSlider" type="range" min="15" max="95" step="5">
         <span class="slider-val" id="glassVal">75%</span>
       </div>
     </div>
     <div class="set-card">
-      <div class="set-title">Источник курсов</div>
+      <div class="set-title" id="lblSource">Источник курсов</div>
       <div class="seg-row" id="sourceSeg">
-        <button class="seg-btn" data-val="global">Мировой (CDN + ER)</button>
-        <button class="seg-btn" data-val="cbar">ЦБ Азербайджана</button>
+        <button class="seg-btn" data-val="global" id="sGlobal">Мировой (CDN + ER)</button>
+        <button class="seg-btn" data-val="cbar" id="sCbar">ЦБ Азербайджана</button>
       </div>
     </div>
     <div class="set-card">
-      <div class="set-title">Точность значений</div>
+      <div class="set-title" id="lblPrec">Точность значений</div>
       <div class="seg-row" id="precSeg">
-        <button class="seg-btn" data-val="auto">Авто</button>
-        <button class="seg-btn" data-val="2">2 знака</button>
-        <button class="seg-btn" data-val="4">4 знака</button>
+        <button class="seg-btn" data-val="auto" id="pAuto">Авто</button>
+        <button class="seg-btn" data-val="2" id="p2">2 знака</button>
+        <button class="seg-btn" data-val="4" id="p4">4 знака</button>
       </div>
     </div>
     <div class="set-card">
-      <div class="set-title">Список валют</div>
+      <div class="set-title" id="lblList">Список валют</div>
       <button class="action-btn" id="btnResetList">Сбросить список по умолчанию</button>
     </div>
     <div class="set-card">
-      <div class="set-title">О приложении</div>
-      <div style="font-size:13px;color:var(--sub);margin-bottom:10px;">Курс валюты v1.0 · Офлайн-кэш · Без рекламы и аналитики</div>
+      <div class="set-title" id="lblAbout">О приложении</div>
+      <div style="font-size:13px;color:var(--sub);margin-bottom:10px;" id="aboutSub">Курс валюты v1.0 · Офлайн-кэш · Без рекламы</div>
       <button class="action-btn" id="btnRepo">GitHub репозиторий</button>
     </div>
   </div>
@@ -339,86 +350,154 @@ body[data-glass="matte"] .icon-btn {
 <div class="toast" id="toast"></div>
 
 <script>
+const I18N = {
+  ru: {
+    appTitle: 'Курс валюты', loading: 'Загрузка курсов...', updated: 'Обновлено',
+    pickerTitle: 'Выбор валюты', searchPh: 'Поиск валюты, кода или страны...',
+    recent: 'Последние', currencies: 'Валюты', settings: 'Настройки',
+    lang: 'Язык', theme: 'Тема оформления', dark: 'Тёмная', light: 'Светлая', auto: 'Авто',
+    glass: 'Эффект стекла', liquid: 'Жидкое', matte: 'Матовое', off: 'Выкл', opacity: 'Прозрачность',
+    source: 'Источник курсов', global: 'Мировой (CDN + ER)', cbar: 'ЦБ Азербайджана',
+    prec: 'Точность значений', p2: '2 знака', p4: '4 знака',
+    list: 'Список валют', reset: 'Сбросить список по умолчанию', resetOk: 'Список сброшен',
+    about: 'О приложении', aboutSub: 'Курс валюты v1.0 · Офлайн-кэш · Без рекламы',
+    repo: 'GitHub репозиторий', min2: 'Минимум 2 валюты в списке', removed: 'Удалено',
+    refreshed: 'Курсы обновлены', cached: 'Нет сети — показан кэш', noData: 'Нет данных'
+  },
+  az: {
+    appTitle: 'Valyuta kursu', loading: 'Məzənnələr yüklənir...', updated: 'Yeniləndi',
+    pickerTitle: 'Valyuta seçimi', searchPh: 'Valyuta, kod və ya ölkə axtar...',
+    recent: 'Sonuncular', currencies: 'Valyutalar', settings: 'Ayarlar',
+    lang: 'Dil', theme: 'Görünüş mövzusu', dark: 'Qaranlıq', light: 'İşıqlı', auto: 'Avto',
+    glass: 'Şüşə effekti', liquid: 'Maye', matte: 'Mat', off: 'Bağlı', opacity: 'Şəffaflıq',
+    source: 'Məzənnə mənbəyi', global: 'Qlobal (CDN + ER)', cbar: 'Azərbaycan Mərkəzi Bankı',
+    prec: 'Dəqiqlik', p2: '2 rəqəm', p4: '4 rəqəm',
+    list: 'Valyuta siyahısı', reset: 'İlkin siyahını bərpa et', resetOk: 'Siyahı bərpa edildi',
+    about: 'Tətbiq haqqında', aboutSub: 'Valyuta kursu v1.0 · Oflayn keş · Reklamsız',
+    repo: 'GitHub deposu', min2: 'Siyahıda minimum 2 valyuta', removed: 'Silindi',
+    refreshed: 'Məzənnələr yeniləndi', cached: 'Şəbəkə yoxdur — keş göstərilir', noData: 'Məlumat yoxdur'
+  },
+  tr: {
+    appTitle: 'Döviz Kuru', loading: 'Kurlar yükleniyor...', updated: 'Güncellendi',
+    pickerTitle: 'Para Birimi Seç', searchPh: 'Para birimi, kod veya ülke ara...',
+    recent: 'Son Kullanılanlar', currencies: 'Para Birimleri', settings: 'Ayarlar',
+    lang: 'Dil', theme: 'Tema', dark: 'Koyu', light: 'Açık', auto: 'Otomatik',
+    glass: 'Cam Efekti', liquid: 'Sıvı', matte: 'Mat', off: 'Kapalı', opacity: 'Saydamlık',
+    source: 'Kur Kaynağı', global: 'Küresel (CDN + ER)', cbar: 'Azerbaycan MB',
+    prec: 'Ondalık Hassasiyet', p2: '2 hane', p4: '4 hane',
+    list: 'Para Birimi Listesi', reset: 'Varsayılan listeyi sıfırla', resetOk: 'Liste sıfırlandı',
+    about: 'Hakkında', aboutSub: 'Döviz Kuru v1.0 · Çevrimdışı önbellek · Reklamsız',
+    repo: 'GitHub deposu', min2: 'Listede en az 2 birim olmalı', removed: 'Kaldırıldı',
+    refreshed: 'Kurlar güncellendi', cached: 'Ağ yok — önbellek gösteriliyor', noData: 'Veri yok'
+  },
+  ar: {
+    appTitle: 'أسعار العملات', loading: 'جارٍ تحميل الأسعار...', updated: 'آخر تحديث',
+    pickerTitle: 'اختر العملة', searchPh: 'ابحث عن عملة أو رمز أو دولة...',
+    recent: 'الأخيرة', currencies: 'العملات', settings: 'الإعدادات',
+    lang: 'اللغة', theme: 'المظهر', dark: 'داكن', light: 'فاتح', auto: 'تلقائي',
+    glass: 'تأثير الزجاج', liquid: 'سائل', matte: 'غير لامع', off: 'إيقاف', opacity: 'الشفافية',
+    source: 'مصدر الأسعار', global: 'عالمي (CDN + ER)', cbar: 'المركزي الأذربيجاني',
+    prec: 'الدقة العشرية', p2: 'رقمان', p4: '4 أرقام',
+    list: 'قائمة العملات', reset: 'استعادة القائمة الافتراضية', resetOk: 'تمت الاستعادة',
+    about: 'حول التطبيق', aboutSub: 'أسعار العملات v1.0 · حفظ محلي · بدون إعلانات',
+    repo: 'مستودع GitHub', min2: 'الحد الأدنى عملتان في القائمة', removed: 'تم الحذف',
+    refreshed: 'تم تحديث الأسعار', cached: 'لا يوجد اتصال — عرض المحفوظ', noData: 'لا توجد بيانات'
+  },
+  en: {
+    appTitle: 'Currency Rates', loading: 'Loading rates...', updated: 'Updated',
+    pickerTitle: 'Select Currency', searchPh: 'Search currency, code or country...',
+    recent: 'Recent', currencies: 'Currencies', settings: 'Settings',
+    lang: 'Language', theme: 'Theme', dark: 'Dark', light: 'Light', auto: 'Auto',
+    glass: 'Glass Effect', liquid: 'Liquid', matte: 'Matte', off: 'Off', opacity: 'Opacity',
+    source: 'Rate Source', global: 'Global (CDN + ER)', cbar: 'Central Bank of AZ',
+    prec: 'Precision', p2: '2 digits', p4: '4 digits',
+    list: 'Currency List', reset: 'Reset default list', resetOk: 'List reset',
+    about: 'About', aboutSub: 'Currency Rates v1.0 · Offline cache · No ads',
+    repo: 'GitHub repository', min2: 'Minimum 2 currencies required', removed: 'Removed',
+    refreshed: 'Rates updated', cached: 'Offline — showing cached rates', noData: 'No data'
+  }
+};
+
 const CURRENCIES = [
-  { c: 'USD', f: '🇺🇸', n: 'Доллар США', k: 'США' },
-  { c: 'AZN', f: '🇦🇿', n: 'Азербайд. манат', k: 'Азербайджан' },
-  { c: 'GEL', f: '🇬🇪', n: 'Грузинский лари', k: 'Грузия' },
-  { c: 'IQD', f: '🇮🇶', n: 'Иракский динар', k: 'Ирак' },
-  { c: 'RUB', f: '🇷🇺', n: 'Российский рубль', k: 'Россия' },
-  { c: 'CNY', f: '🇨🇳', n: 'Китайский юань', k: 'Китай' },
-  { c: 'EUR', f: '🇪🇺', n: 'Евро', k: 'Евросоюз' },
-  { c: 'TRY', f: '🇹🇷', n: 'Турецкая лира', k: 'Турция' },
-  { c: 'GBP', f: '🇬🇧', n: 'Британский фунт', k: 'Великобритания' },
-  { c: 'KZT', f: '🇰🇿', n: 'Казахский тенге', k: 'Казахстан' },
-  { c: 'IRR', f: '🇮🇷', n: 'Иранский риал', k: 'Иран' },
-  { c: 'AED', f: '🇦🇪', n: 'Дирхам ОАЭ', k: 'ОАЭ' },
-  { c: 'UZS', f: '🇺🇿', n: 'Узбекский сум', k: 'Узбекистан' },
-  { c: 'AUD', f: '🇦🇺', n: 'Австрал. доллар', k: 'Австралия' },
-  { c: 'ALL', f: '🇦🇱', n: 'Албанский лек', k: 'Албания' },
-  { c: 'DZD', f: '🇩🇿', n: 'Алжирский динар', k: 'Алжир' },
-  { c: 'AOA', f: '🇦🇴', n: 'Ангольская кванза', k: 'Ангола' },
-  { c: 'ARS', f: '🇦🇷', n: 'Аргентинское песо', k: 'Аргентина' },
-  { c: 'AMD', f: '🇦🇲', n: 'Армянский драм', k: 'Армения' },
-  { c: 'AWG', f: '🇦🇼', n: 'Арубанский флорин', k: 'Аруба' },
-  { c: 'AFN', f: '🇦🇫', n: 'Афгани', k: 'Афганистан' },
-  { c: 'BSD', f: '🇧🇸', n: 'Багамский доллар', k: 'Багамы' },
-  { c: 'BDT', f: '🇧🇩', n: 'Бангладеш. така', k: 'Бангладеш' },
-  { c: 'BBD', f: '🇧🇧', n: 'Барбадос. доллар', k: 'Барбадос' },
-  { c: 'BHD', f: '🇧🇭', n: 'Бахрейнский динар', k: 'Бахрейн' },
-  { c: 'BYN', f: '🇧🇾', n: 'Белорус. рубль', k: 'Беларусь' },
-  { c: 'BZD', f: '🇧🇿', n: 'Белизский доллар', k: 'Белиз' },
-  { c: 'BGN', f: '🇧🇬', n: 'Болгарский лев', k: 'Болгария' },
-  { c: 'BOB', f: '🇧🇴', n: 'Боливиано', k: 'Боливия' },
-  { c: 'BRL', f: '🇧🇷', n: 'Бразильский реал', k: 'Бразилия' },
-  { c: 'HUF', f: '🇭🇺', n: 'Венгерский форинт', k: 'Венгрия' },
-  { c: 'VND', f: '🇻🇳', n: 'Вьетнамский донг', k: 'Вьетнам' },
-  { c: 'HKD', f: '🇭🇰', n: 'Гонконгский доллар', k: 'Гонконг' },
-  { c: 'DKK', f: '🇩🇰', n: 'Датская крона', k: 'Дания' },
-  { c: 'EGP', f: '🇪🇬', n: 'Египетский фунт', k: 'Египет' },
-  { c: 'ILS', f: '🇮🇱', n: 'Новый шекель', k: 'Израиль' },
-  { c: 'INR', f: '🇮🇳', n: 'Индийская рупия', k: 'Индия' },
-  { c: 'IDR', f: '🇮🇩', n: 'Индонез. рупия', k: 'Индонезия' },
-  { c: 'JOD', f: '🇯🇴', n: 'Иорданский динар', k: 'Иордания' },
-  { c: 'ISK', f: '🇮🇸', n: 'Исландская крона', k: 'Исландия' },
-  { c: 'YER', f: '🇾🇪', n: 'Йеменский риал', k: 'Йемен' },
-  { c: 'CAD', f: '🇨🇦', n: 'Канадский доллар', k: 'Канада' },
-  { c: 'QAR', f: '🇶🇦', n: 'Катарский риал', k: 'Катар' },
-  { c: 'KES', f: '🇰🇪', n: 'Кенийский шиллинг', k: 'Кения' },
-  { c: 'KGS', f: '🇰🇬', n: 'Киргизский сом', k: 'Киргизия' },
-  { c: 'COP', f: '🇨🇴', n: 'Колумбийское песо', k: 'Колумбия' },
-  { c: 'KRW', f: '🇰🇷', n: 'Южнокорей. вона', k: 'Южная Корея' },
-  { c: 'KWD', f: '🇰🇼', n: 'Кувейтский динар', k: 'Кувейт' },
-  { c: 'LBP', f: '🇱🇧', n: 'Ливанский фунт', k: 'Ливан' },
-  { c: 'LYD', f: '🇱🇾', n: 'Ливийский динар', k: 'Ливия' },
-  { c: 'MYR', f: '🇲🇾', n: 'Малайзий. ринггит', k: 'Малайзия' },
-  { c: 'MAD', f: '🇲🇦', n: 'Мароккан. дирхам', k: 'Марокко' },
-  { c: 'MXN', f: '🇲🇽', n: 'Мексиканское песо', k: 'Мексика' },
-  { c: 'MDL', f: '🇲🇩', n: 'Молдавский лей', k: 'Молдова' },
-  { c: 'MNT', f: '🇲🇳', n: 'Монголь. тугрик', k: 'Монголия' },
-  { c: 'NGN', f: '🇳🇬', n: 'Нигерийская найра', k: 'Нигерия' },
-  { c: 'NZD', f: '🇳🇿', n: 'Новозеланд. доллар', k: 'Новая Зеландия' },
-  { c: 'NOK', f: '🇳🇴', n: 'Норвежская крона', k: 'Норвегия' },
-  { c: 'OMR', f: '🇴🇲', n: 'Оманский риал', k: 'Оман' },
-  { c: 'PKR', f: '🇵🇰', n: 'Пакистан. рупия', k: 'Пакистан' },
-  { c: 'PLN', f: '🇵🇱', n: 'Польский злотый', k: 'Польша' },
-  { c: 'RON', f: '🇷🇴', n: 'Румынский лей', k: 'Румыния' },
-  { c: 'SAR', f: '🇸🇦', n: 'Саудовский риял', k: 'Саудов. Аравия' },
-  { c: 'RSD', f: '🇷🇸', n: 'Сербский динар', k: 'Сербия' },
-  { c: 'SGD', f: '🇸🇬', n: 'Сингапур. доллар', k: 'Сингапур' },
-  { c: 'SYP', f: '🇸🇾', n: 'Сирийский фунт', k: 'Сирия' },
-  { c: 'TJS', f: '🇹🇯', n: 'Таджикский сомони', k: 'Таджикистан' },
-  { c: 'THB', f: '🇹🇭', n: 'Таиландский бат', k: 'Таиланд' },
-  { c: 'TWD', f: '🇹🇼', n: 'Тайвань. доллар', k: 'Тайвань' },
-  { c: 'TND', f: '🇹🇳', n: 'Тунисский динар', k: 'Тунис' },
-  { c: 'TMT', f: '🇹🇲', n: 'Туркмен. манат', k: 'Туркменистан' },
-  { c: 'UAH', f: '🇺🇦', n: 'Украинская гривна', k: 'Украина' },
-  { c: 'PHP', f: '🇵🇭', n: 'Филиппинское песо', k: 'Филиппины' },
-  { c: 'CZK', f: '🇨🇿', n: 'Чешская крона', k: 'Чехия' },
-  { c: 'CLP', f: '🇨🇱', n: 'Чилийское песо', k: 'Чили' },
-  { c: 'CHF', f: '🇨🇭', n: 'Швейцар. франк', k: 'Швейцария' },
-  { c: 'SEK', f: '🇸🇪', n: 'Шведская крона', k: 'Швеция' },
-  { c: 'ZAR', f: '🇿🇦', n: 'Южноафрик. рэнд', k: 'ЮАР' },
-  { c: 'JPY', f: '🇯🇵', n: 'Японская иена', k: 'Япония' }
+  { c: 'USD', f: '🇺🇸', r: 'US', n: 'Доллар США', k: 'США' },
+  { c: 'AZN', f: '🇦🇿', r: 'AZ', n: 'Азербайд. манат', k: 'Азербайджан' },
+  { c: 'GEL', f: '🇬🇪', r: 'GE', n: 'Грузинский лари', k: 'Грузия' },
+  { c: 'IQD', f: '🇮🇶', r: 'IQ', n: 'Иракский динар', k: 'Ирак' },
+  { c: 'RUB', f: '🇷🇺', r: 'RU', n: 'Российский рубль', k: 'Россия' },
+  { c: 'CNY', f: '🇨🇳', r: 'CN', n: 'Китайский юань', k: 'Китай' },
+  { c: 'EUR', f: '🇪🇺', r: 'EU', n: 'Евро', k: 'Евросоюз' },
+  { c: 'TRY', f: '🇹🇷', r: 'TR', n: 'Турецкая лира', k: 'Турция' },
+  { c: 'GBP', f: '🇬🇧', r: 'GB', n: 'Британский фунт', k: 'Великобритания' },
+  { c: 'KZT', f: '🇰🇿', r: 'KZ', n: 'Казахский тенге', k: 'Казахстан' },
+  { c: 'IRR', f: '🇮🇷', r: 'IR', n: 'Иранский риал', k: 'Иран' },
+  { c: 'AED', f: '🇦🇪', r: 'AE', n: 'Дирхам ОАЭ', k: 'ОАЭ' },
+  { c: 'UZS', f: '🇺🇿', r: 'UZ', n: 'Узбекский сум', k: 'Узбекистан' },
+  { c: 'AUD', f: '🇦🇺', r: 'AU', n: 'Австрал. доллар', k: 'Австралия' },
+  { c: 'ALL', f: '🇦🇱', r: 'AL', n: 'Албанский лек', k: 'Албания' },
+  { c: 'DZD', f: '🇩🇿', r: 'DZ', n: 'Алжирский динар', k: 'Алжир' },
+  { c: 'AOA', f: '🇦🇴', r: 'AO', n: 'Ангольская кванза', k: 'Ангола' },
+  { c: 'ARS', f: '🇦🇷', r: 'AR', n: 'Аргентинское песо', k: 'Аргентина' },
+  { c: 'AMD', f: '🇦🇲', r: 'AM', n: 'Армянский драм', k: 'Армения' },
+  { c: 'AWG', f: '🇦🇼', r: 'AW', n: 'Арубанский флорин', k: 'Аруба' },
+  { c: 'AFN', f: '🇦🇫', r: 'AF', n: 'Афгани', k: 'Афганистан' },
+  { c: 'BSD', f: '🇧🇸', r: 'BS', n: 'Багамский доллар', k: 'Багамы' },
+  { c: 'BDT', f: '🇧🇩', r: 'BD', n: 'Бангладеш. така', k: 'Бангладеш' },
+  { c: 'BBD', f: '🇧🇧', r: 'BB', n: 'Барбадос. доллар', k: 'Барбадос' },
+  { c: 'BHD', f: '🇧🇭', r: 'BH', n: 'Бахрейнский динар', k: 'Бахрейн' },
+  { c: 'BYN', f: '🇧🇾', r: 'BY', n: 'Белорус. рубль', k: 'Беларусь' },
+  { c: 'BZD', f: '🇧🇿', r: 'BZ', n: 'Белизский доллар', k: 'Белиз' },
+  { c: 'BGN', f: '🇧🇬', r: 'BG', n: 'Болгарский лев', k: 'Болгария' },
+  { c: 'BOB', f: '🇧🇴', r: 'BO', n: 'Боливиано', k: 'Боливия' },
+  { c: 'BRL', f: '🇧🇷', r: 'BR', n: 'Бразильский реал', k: 'Бразилия' },
+  { c: 'HUF', f: '🇭🇺', r: 'HU', n: 'Венгерский форинт', k: 'Венгрия' },
+  { c: 'VND', f: '🇻🇳', r: 'VN', n: 'Вьетнамский донг', k: 'Вьетнам' },
+  { c: 'HKD', f: '🇭🇰', r: 'HK', n: 'Гонконгский доллар', k: 'Гонконг' },
+  { c: 'DKK', f: '🇩🇰', r: 'DK', n: 'Датская крона', k: 'Дания' },
+  { c: 'EGP', f: '🇪🇬', r: 'EG', n: 'Египетский фунт', k: 'Египет' },
+  { c: 'ILS', f: '🇮🇱', r: 'IL', n: 'Новый шекель', k: 'Израиль' },
+  { c: 'INR', f: '🇮🇳', r: 'IN', n: 'Индийская рупия', k: 'Индия' },
+  { c: 'IDR', f: '🇮🇩', r: 'ID', n: 'Индонез. рупия', k: 'Индонезия' },
+  { c: 'JOD', f: '🇯🇴', r: 'JO', n: 'Иорданский динар', k: 'Иордания' },
+  { c: 'ISK', f: '🇮🇸', r: 'IS', n: 'Исландская крона', k: 'Исландия' },
+  { c: 'YER', f: '🇾🇪', r: 'YE', n: 'Йеменский риал', k: 'Йемен' },
+  { c: 'CAD', f: '🇨🇦', r: 'CA', n: 'Канадский доллар', k: 'Канада' },
+  { c: 'QAR', f: '🇶🇦', r: 'QA', n: 'Катарский риал', k: 'Катар' },
+  { c: 'KES', f: '🇰🇪', r: 'KE', n: 'Кенийский шиллинг', k: 'Кения' },
+  { c: 'KGS', f: '🇰🇬', r: 'KG', n: 'Киргизский сом', k: 'Киргизия' },
+  { c: 'COP', f: '🇨🇴', r: 'CO', n: 'Колумбийское песо', k: 'Колумбия' },
+  { c: 'KRW', f: '🇰🇷', r: 'KR', n: 'Южнокорей. вона', k: 'Южная Корея' },
+  { c: 'KWD', f: '🇰🇼', r: 'KW', n: 'Кувейтский динар', k: 'Кувейт' },
+  { c: 'LBP', f: '🇱🇧', r: 'LB', n: 'Ливанский фунт', k: 'Ливан' },
+  { c: 'LYD', f: '🇱🇾', r: 'LY', n: 'Ливийский динар', k: 'Ливия' },
+  { c: 'MYR', f: '🇲🇾', r: 'MY', n: 'Малайзий. ринггит', k: 'Малайзия' },
+  { c: 'MAD', f: '🇲🇦', r: 'MA', n: 'Мароккан. дирхам', k: 'Марокко' },
+  { c: 'MXN', f: '🇲🇽', r: 'MX', n: 'Мексиканское песо', k: 'Мексика' },
+  { c: 'MDL', f: '🇲🇩', r: 'MD', n: 'Молдавский лей', k: 'Молдова' },
+  { c: 'MNT', f: '🇲🇳', r: 'MN', n: 'Монголь. тугрик', k: 'Монголия' },
+  { c: 'NGN', f: '🇳🇬', r: 'NG', n: 'Нигерийская найра', k: 'Нигерия' },
+  { c: 'NZD', f: '🇳🇿', r: 'NZ', n: 'Новозеланд. доллар', k: 'Новая Зеландия' },
+  { c: 'NOK', f: '🇳🇴', r: 'NO', n: 'Норвежская крона', k: 'Норвегия' },
+  { c: 'OMR', f: '🇴🇲', r: 'OM', n: 'Оманский риал', k: 'Оман' },
+  { c: 'PKR', f: '🇵🇰', r: 'PK', n: 'Пакистан. рупия', k: 'Пакистан' },
+  { c: 'PLN', f: '🇵🇱', r: 'PL', n: 'Польский злотый', k: 'Польша' },
+  { c: 'RON', f: '🇷🇴', r: 'RO', n: 'Румынский лей', k: 'Румыния' },
+  { c: 'SAR', f: '🇸🇦', r: 'SA', n: 'Саудовский риял', k: 'Саудов. Аравия' },
+  { c: 'RSD', f: '🇷🇸', r: 'RS', n: 'Сербский динар', k: 'Сербия' },
+  { c: 'SGD', f: '🇸🇬', r: 'SG', n: 'Сингапур. доллар', k: 'Сингапур' },
+  { c: 'SYP', f: '🇸🇾', r: 'SY', n: 'Сирийский фунт', k: 'Сирия' },
+  { c: 'TJS', f: '🇹🇯', r: 'TJ', n: 'Таджикский сомони', k: 'Таджикистан' },
+  { c: 'THB', f: '🇹🇭', r: 'TH', n: 'Таиландский бат', k: 'Таиланд' },
+  { c: 'TWD', f: '🇹🇼', r: 'TW', n: 'Тайвань. доллар', k: 'Тайвань' },
+  { c: 'TND', f: '🇹🇳', r: 'TN', n: 'Тунисский динар', k: 'Тунис' },
+  { c: 'TMT', f: '🇹🇲', r: 'TM', n: 'Туркмен. манат', k: 'Туркменистан' },
+  { c: 'UAH', f: '🇺🇦', r: 'UA', n: 'Украинская гривна', k: 'Украина' },
+  { c: 'PHP', f: '🇵🇭', r: 'PH', n: 'Филиппинское песо', k: 'Филиппины' },
+  { c: 'CZK', f: '🇨🇿', r: 'CZ', n: 'Чешская крона', k: 'Чехия' },
+  { c: 'CLP', f: '🇨🇱', r: 'CL', n: 'Чилийское песо', k: 'Чили' },
+  { c: 'CHF', f: '🇨🇭', r: 'CH', n: 'Швейцар. франк', k: 'Швейцария' },
+  { c: 'SEK', f: '🇸🇪', r: 'SE', n: 'Шведская крона', k: 'Швеция' },
+  { c: 'ZAR', f: '🇿🇦', r: 'ZA', n: 'Южноафрик. рэнд', k: 'ЮАР' },
+  { c: 'JPY', f: '🇯🇵', r: 'JP', n: 'Японская иена', k: 'Япония' }
 ];
 const CURR_MAP = Object.fromEntries(CURRENCIES.map(x => [x.c, x]));
 const DEFAULT_CODES = ['USD', 'AZN', 'GEL', 'IQD', 'RUB', 'CNY', 'EUR', 'TRY', 'GBP', 'KZT'];
@@ -430,12 +509,35 @@ let state = {
   amount: localStorage.getItem('cur_amount') || '1',
   rates: JSON.parse(localStorage.getItem('cur_rates') || 'null') || { USD: 1 },
   updatedAt: localStorage.getItem('cur_updated') || '',
+  lang: localStorage.getItem('cur_lang') || 'ru',
   theme: localStorage.getItem('cur_theme') || 'amoled',
   glass: localStorage.getItem('cur_glass') || 'liquid',
   glassAlpha: parseInt(localStorage.getItem('cur_glass_alpha') || '75', 10),
   source: localStorage.getItem('cur_source') || 'global',
   prec: localStorage.getItem('cur_prec') || 'auto'
 };
+
+let currDisp = null;
+let regDisp = null;
+function initDisplayNames() {
+  try {
+    if (window.Intl && Intl.DisplayNames) {
+      currDisp = new Intl.DisplayNames([state.lang], { type: 'currency' });
+      regDisp = new Intl.DisplayNames([state.lang], { type: 'region' });
+    }
+  } catch (_) { currDisp = null; regDisp = null; }
+}
+function t(key) { return (I18N[state.lang] || I18N.ru)[key] || I18N.ru[key] || key; }
+function currName(item) {
+  if (state.lang === 'ru') return item.n;
+  try { const v = currDisp && currDisp.of(item.c); if (v) return v.charAt(0).toUpperCase() + v.slice(1); } catch (_) {}
+  return item.n;
+}
+function countryName(item) {
+  if (state.lang === 'ru') return item.k;
+  try { const v = regDisp && item.r && regDisp.of(item.r); if (v) return v; } catch (_) {}
+  return item.k;
+}
 
 function saveState() {
   localStorage.setItem('cur_codes', JSON.stringify(state.codes));
@@ -444,6 +546,7 @@ function saveState() {
   localStorage.setItem('cur_amount', state.amount);
   localStorage.setItem('cur_rates', JSON.stringify(state.rates));
   localStorage.setItem('cur_updated', state.updatedAt);
+  localStorage.setItem('cur_lang', state.lang);
   localStorage.setItem('cur_theme', state.theme);
   localStorage.setItem('cur_glass', state.glass);
   localStorage.setItem('cur_glass_alpha', String(state.glassAlpha));
@@ -452,11 +555,44 @@ function saveState() {
 }
 
 function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
   clearTimeout(showToast._tm);
-  showToast._tm = setTimeout(() => t.classList.remove('show'), 2200);
+  showToast._tm = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function applyLang() {
+  initDisplayNames();
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('appTitle').textContent = t('appTitle');
+  document.getElementById('pickerTitle').textContent = t('pickerTitle');
+  document.getElementById('pickerSearch').placeholder = t('searchPh');
+  document.getElementById('settingsTitle').textContent = t('settings');
+  document.getElementById('lblLang').textContent = t('lang');
+  document.getElementById('lblTheme').textContent = t('theme');
+  document.getElementById('tDark').textContent = t('dark');
+  document.getElementById('tLight').textContent = t('light');
+  document.getElementById('tAuto').textContent = t('auto');
+  document.getElementById('lblGlass').textContent = t('glass');
+  document.getElementById('gLiquid').textContent = t('liquid');
+  document.getElementById('gMatte').textContent = t('matte');
+  document.getElementById('gOff').textContent = t('off');
+  document.getElementById('lblOpacity').textContent = t('opacity');
+  document.getElementById('lblSource').textContent = t('source');
+  document.getElementById('sGlobal').textContent = t('global');
+  document.getElementById('sCbar').textContent = t('cbar');
+  document.getElementById('lblPrec').textContent = t('prec');
+  document.getElementById('pAuto').textContent = t('auto');
+  document.getElementById('p2').textContent = t('p2');
+  document.getElementById('p4').textContent = t('p4');
+  document.getElementById('lblList').textContent = t('list');
+  document.getElementById('btnResetList').textContent = t('reset');
+  document.getElementById('lblAbout').textContent = t('about');
+  document.getElementById('aboutSub').textContent = t('aboutSub');
+  document.getElementById('btnRepo').textContent = t('repo');
+  document.querySelectorAll('#langSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.lang));
 }
 
 function applyTheme() {
@@ -473,12 +609,12 @@ function applyTheme() {
     root.setProperty('--blur', '0px');
     root.setProperty('--surface', th === 'light' ? '#ffffff' : (th === 'dark' ? '#161b22' : '#12151a'));
   } else if (state.glass === 'matte') {
-    root.setProperty('--blur', Math.round(10 + (1 - a) * 18) + 'px');
+    root.setProperty('--blur', Math.round(6 + (1 - a) * 8) + 'px');
     root.setProperty('--surface', th === 'light'
       ? `rgba(255, 255, 255, ${Math.min(0.96, a + 0.12).toFixed(2)})`
       : `rgba(30, 34, 42, ${a.toFixed(2)})`);
   } else {
-    root.setProperty('--blur', Math.round(14 + (1 - a) * 20) + 'px');
+    root.setProperty('--blur', Math.round(8 + (1 - a) * 10) + 'px');
     root.setProperty('--surface', th === 'light'
       ? `rgba(255, 255, 255, ${a.toFixed(2)})`
       : `rgba(20, 26, 33, ${a.toFixed(2)})`);
@@ -514,7 +650,7 @@ function fmtNum(val) {
 function ratePairText(base, target) {
   const rb = state.rates[base];
   const rt = state.rates[target];
-  if (!rb || !rt) return ['Нет данных', ''];
+  if (!rb || !rt) return [t('noData'), ''];
   const forward = rt / rb;
   const reverse = rb / rt;
   let mul = 1;
@@ -547,6 +683,7 @@ function renderList() {
   const box = document.getElementById('currencyList');
   box.innerHTML = '';
   const num = parseFloat(String(state.amount).replace(',', '.')) || 0;
+  const frag = document.createDocumentFragment();
   state.codes.forEach(code => {
     const info = CURR_MAP[code] || { c: code, f: '🏳️', n: code, k: '' };
     const isAct = code === state.active;
@@ -561,13 +698,13 @@ function renderList() {
     card.innerHTML = `
       <div class="flag">${info.f}</div>
       <div class="info">
-        <div class="cname">${info.n}</div>
+        <div class="cname">${currName(info)}</div>
         ${ratesHtml}
       </div>
       <div class="amt-box">
         <input class="amt-input" type="text" inputmode="decimal" value="${valStr}">
       </div>
-      <div class="drag-handle" aria-label="Переместить">
+      <div class="drag-handle" aria-label="Reorder">
         <svg viewBox="0 0 16 16"><circle cx="5" cy="3" r="1.3"/><circle cx="11" cy="3" r="1.3"/><circle cx="5" cy="8" r="1.3"/><circle cx="11" cy="8" r="1.3"/><circle cx="5" cy="13" r="1.3"/><circle cx="11" cy="13" r="1.3"/></svg>
       </div>
     `;
@@ -599,7 +736,7 @@ function renderList() {
       }
     });
     inp.addEventListener('input', () => {
-      state.amount = inp.value;
+      state.amount = inp.value.replace(',', '.');
       saveState();
       updateAmountsExcept(code);
     });
@@ -632,15 +769,33 @@ function renderList() {
       document.addEventListener('touchend', onEnd);
     }, { passive: false });
 
-    box.appendChild(card);
+    // Long-press on info to remove currency
+    let lpTimer = null;
+    const infoEl = card.querySelector('.info');
+    infoEl.addEventListener('touchstart', () => {
+      lpTimer = setTimeout(() => {
+        if (state.codes.length <= 2) { showToast(t('min2')); return; }
+        state.codes = state.codes.filter(x => x !== code);
+        if (state.active === code) state.active = state.codes[0];
+        saveState();
+        renderList();
+        showToast(`${currName(info)}: ${t('removed')}`);
+      }, 650);
+    }, { passive: true });
+    infoEl.addEventListener('touchmove', () => clearTimeout(lpTimer), { passive: true });
+    infoEl.addEventListener('touchend', () => clearTimeout(lpTimer), { passive: true });
+
+    frag.appendChild(card);
   });
-  document.getElementById('updatedLbl').textContent = state.updatedAt ? `Обновлено ${state.updatedAt}` : 'Загрузка курсов...';
+  box.appendChild(frag);
+  document.getElementById('updatedLbl').textContent = state.updatedAt ? `${t('updated')} ${state.updatedAt}` : t('loading');
 }
 
 function renderPicker() {
   const q = document.getElementById('pickerSearch').value.trim().toLowerCase();
   const body = document.getElementById('pickerBody');
   body.innerHTML = '';
+  const frag = document.createDocumentFragment();
 
   const makeRow = (item) => {
     const inList = state.codes.includes(item.c);
@@ -650,18 +805,15 @@ function renderPicker() {
     row.innerHTML = `
       <div class="flag">${item.f}</div>
       <div class="pick-left">
-        <div class="pick-name">${item.n}</div>
-        <div class="pick-sub">${item.c}${item.k ? ', ' + item.k : ''}</div>
+        <div class="pick-name">${currName(item)}</div>
+        <div class="pick-sub">${item.c}${countryName(item) ? ', ' + countryName(item) : ''}</div>
       </div>
       <div class="pick-rates">${r2}<br>${r1}</div>
       <div class="pick-check">✓</div>
     `;
     row.onclick = () => {
       if (inList) {
-        if (state.codes.length <= 2) {
-          showToast('Минимум 2 валюты в списке');
-          return;
-        }
+        if (state.codes.length <= 2) { showToast(t('min2')); return; }
         state.codes = state.codes.filter(x => x !== item.c);
         if (state.active === item.c) state.active = state.codes[0];
       } else {
@@ -678,19 +830,20 @@ function renderPicker() {
   if (!q && state.recent.length) {
     const lbl = document.createElement('div');
     lbl.className = 'sec-lbl';
-    lbl.textContent = 'Последние';
-    body.appendChild(lbl);
-    state.recent.forEach(c => { if (CURR_MAP[c]) body.appendChild(makeRow(CURR_MAP[c])); });
+    lbl.textContent = t('recent');
+    frag.appendChild(lbl);
+    state.recent.forEach(c => { if (CURR_MAP[c]) frag.appendChild(makeRow(CURR_MAP[c])); });
   }
 
   const filtered = CURRENCIES.filter(x =>
-    !q || x.n.toLowerCase().includes(q) || x.c.toLowerCase().includes(q) || x.k.toLowerCase().includes(q)
+    !q || currName(x).toLowerCase().includes(q) || x.n.toLowerCase().includes(q) || x.c.toLowerCase().includes(q) || countryName(x).toLowerCase().includes(q)
   );
   const lblAll = document.createElement('div');
   lblAll.className = 'sec-lbl';
-  lblAll.textContent = 'Валюты';
-  body.appendChild(lblAll);
-  filtered.forEach(item => body.appendChild(makeRow(item)));
+  lblAll.textContent = t('currencies');
+  frag.appendChild(lblAll);
+  filtered.forEach(item => frag.appendChild(makeRow(item)));
+  body.appendChild(frag);
 }
 
 let netReqId = 0;
@@ -762,10 +915,10 @@ async function refreshRates(silent) {
       state.updatedAt = nowFormatted();
       saveState();
       renderList();
-      if (!silent) showToast('Курсы обновлены');
+      if (!silent) showToast(t('refreshed'));
     }
   } catch (e) {
-    if (!silent) showToast('Нет сети — показан кэш');
+    if (!silent) showToast(t('cached'));
   } finally {
     btn.classList.remove('spin');
   }
@@ -796,6 +949,9 @@ document.getElementById('btnSettings').onclick = () => {
 document.getElementById('btnCloseSettings').onclick = closeAllModals;
 document.getElementById('btnRefresh').onclick = () => refreshRates(false);
 
+document.querySelectorAll('#langSeg .seg-btn').forEach(b => {
+  b.onclick = () => { state.lang = b.dataset.val; saveState(); applyLang(); renderList(); };
+});
 document.querySelectorAll('#themeSeg .seg-btn').forEach(b => {
   b.onclick = () => { state.theme = b.dataset.val; saveState(); applyTheme(); };
 });
@@ -818,7 +974,7 @@ document.getElementById('btnResetList').onclick = () => {
   state.active = 'USD';
   saveState();
   renderList();
-  showToast('Список сброшен');
+  showToast(t('resetOk'));
 };
 document.getElementById('btnRepo').onclick = () => {
   if (window.AndroidBridge && AndroidBridge.openUrl) {
@@ -835,6 +991,7 @@ window.onAppForeground = () => {
   }
 };
 
+applyLang();
 applyTheme();
 renderList();
 lastFgFetch = Date.now();
