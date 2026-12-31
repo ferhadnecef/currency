@@ -17,6 +17,7 @@
   --sub: #94a3b8;
   --accent: #10b981;
   --accent-text: #34d399;
+  --gold: #e5c158;
   --blur: 10px;
 }
 body[data-theme="dark"] {
@@ -36,6 +37,7 @@ body[data-theme="light"] {
   --sub: #64748b;
   --accent: #059669;
   --accent-text: #047857;
+  --gold: #a16207;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
@@ -141,6 +143,7 @@ body[data-theme="light"][data-glass="matte"] .set-card {
 .info { flex: 1; min-width: 0; cursor: pointer; }
 .cname { font-size: 14px; font-weight: 650; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rates { font-size: 10.5px; color: var(--sub); line-height: 1.32; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: ltr; unicode-bidi: plaintext; }
+.rate-main { color: var(--gold); font-weight: 600; }
 .capsule.active .cname { color: var(--accent-text); }
 
 .amt-box {
@@ -444,6 +447,10 @@ const CURRENCIES = [
   { c: 'TRY', f: '🇹🇷', r: 'TR', n: 'Турецкая лира', k: 'Турция' },
   { c: 'GBP', f: '🇬🇧', r: 'GB', n: 'Британский фунт', k: 'Великобритания' },
   { c: 'KZT', f: '🇰🇿', r: 'KZ', n: 'Казахский тенге', k: 'Казахстан' },
+  { c: 'XAU_G', f: '🥇', r: '', n: 'Золото (1 г)', k: 'Металл', names: { az: 'Qızıl (1 q)', tr: 'Altın (1 g)', ar: 'ذهب (1 جم)', en: 'Gold (1 g)' } },
+  { c: 'XAU', f: '🥇', r: '', n: 'Золото (1 унция)', k: 'Металл', names: { az: 'Qızıl (1 uns)', tr: 'Altın (1 oz)', ar: 'ذهب (أونصة)', en: 'Gold (1 oz)' } },
+  { c: 'XAG_G', f: '🥈', r: '', n: 'Серебро (1 г)', k: 'Металл', names: { az: 'Gümüş (1 q)', tr: 'Gümüş (1 g)', ar: 'فضة (1 جم)', en: 'Silver (1 g)' } },
+  { c: 'XAG', f: '🥈', r: '', n: 'Серебро (1 унция)', k: 'Металл', names: { az: 'Gümüş (1 uns)', tr: 'Gümüş (1 oz)', ar: 'فضة (أونصة)', en: 'Silver (1 oz)' } },
   { c: 'IRR', f: '🇮🇷', r: 'IR', n: 'Иранский риал', k: 'Иран' },
   { c: 'AED', f: '🇦🇪', r: 'AE', n: 'Дирхам ОАЭ', k: 'ОАЭ' },
   { c: 'UZS', f: '🇺🇿', r: 'UZ', n: 'Узбекский сум', k: 'Узбекистан' },
@@ -545,6 +552,7 @@ function initDisplayNames() {
 function t(key) { return (I18N[state.lang] || I18N.ru)[key] || I18N.ru[key] || key; }
 function currName(item) {
   if (state.lang === 'ru') return item.n;
+  if (item.names && item.names[state.lang]) return item.names[state.lang];
   try { const v = currDisp && currDisp.of(item.c); if (v) return v.charAt(0).toUpperCase() + v.slice(1); } catch (_) {}
   return item.n;
 }
@@ -707,7 +715,7 @@ function renderList() {
     card.dataset.code = code;
 
     const [r1, r2] = isAct ? ['', ''] : ratePairText(state.active, code);
-    const ratesHtml = isAct ? '' : `<div class="rates">${r1}<br>${r2}</div>`;
+    const ratesHtml = isAct ? '' : `<div class="rates"><span class="rate-main">${r1}</span><br>${r2}</div>`;
     const valStr = isAct ? state.amount : convertValue(state.active, code, num);
 
     card.innerHTML = `
@@ -926,6 +934,8 @@ async function refreshRates(silent) {
       }
     }
     if (newRates) {
+      if (newRates.XAU) newRates.XAU_G = newRates.XAU * 31.1034768;
+      if (newRates.XAG) newRates.XAG_G = newRates.XAG * 31.1034768;
       state.rates = newRates;
       state.updatedAt = nowFormatted();
       saveState();
