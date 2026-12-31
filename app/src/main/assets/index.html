@@ -49,6 +49,38 @@ html, body {
   min-height: 100vh;
   overscroll-behavior: none;
 }
+body[data-glass="liquid"], body[data-glass="matte"] {
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.16), transparent 45%),
+    radial-gradient(circle at 85% 78%, rgba(56, 189, 248, 0.13), transparent 48%);
+  background-attachment: fixed;
+}
+body[data-glass="liquid"] .capsule,
+body[data-glass="liquid"] .set-card,
+body[data-glass="liquid"] .pick-row,
+body[data-glass="liquid"] .icon-btn {
+  backdrop-filter: blur(var(--blur)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+body[data-glass="matte"] .capsule,
+body[data-glass="matte"] .set-card,
+body[data-glass="matte"] .pick-row,
+body[data-glass="matte"] .icon-btn {
+  backdrop-filter: blur(var(--blur)) saturate(110%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(110%);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+}
+.slider-row {
+  display: flex; align-items: center; gap: 12px; margin-top: 10px;
+}
+.slider-row input[type="range"] {
+  flex: 1; accent-color: var(--accent); height: 6px;
+}
+.slider-val {
+  min-width: 42px; text-align: right; font-size: 13px; font-weight: 700; color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+}
 .topbar {
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; gap: 10px;
@@ -265,6 +297,19 @@ html, body {
       </div>
     </div>
     <div class="set-card">
+      <div class="set-title">Эффект стекла</div>
+      <div class="seg-row" id="glassSeg">
+        <button class="seg-btn" data-val="liquid">Жидкое</button>
+        <button class="seg-btn" data-val="matte">Матовое</button>
+        <button class="seg-btn" data-val="off">Выкл</button>
+      </div>
+      <div class="slider-row">
+        <span style="font-size:12.5px;color:var(--sub);">Прозрачность</span>
+        <input id="glassSlider" type="range" min="15" max="95" step="5">
+        <span class="slider-val" id="glassVal">75%</span>
+      </div>
+    </div>
+    <div class="set-card">
       <div class="set-title">Источник курсов</div>
       <div class="seg-row" id="sourceSeg">
         <button class="seg-btn" data-val="global">Мировой (CDN + ER)</button>
@@ -386,6 +431,8 @@ let state = {
   rates: JSON.parse(localStorage.getItem('cur_rates') || 'null') || { USD: 1 },
   updatedAt: localStorage.getItem('cur_updated') || '',
   theme: localStorage.getItem('cur_theme') || 'amoled',
+  glass: localStorage.getItem('cur_glass') || 'liquid',
+  glassAlpha: parseInt(localStorage.getItem('cur_glass_alpha') || '75', 10),
   source: localStorage.getItem('cur_source') || 'global',
   prec: localStorage.getItem('cur_prec') || 'auto'
 };
@@ -398,6 +445,8 @@ function saveState() {
   localStorage.setItem('cur_rates', JSON.stringify(state.rates));
   localStorage.setItem('cur_updated', state.updatedAt);
   localStorage.setItem('cur_theme', state.theme);
+  localStorage.setItem('cur_glass', state.glass);
+  localStorage.setItem('cur_glass_alpha', String(state.glassAlpha));
   localStorage.setItem('cur_source', state.source);
   localStorage.setItem('cur_prec', state.prec);
 }
@@ -416,13 +465,37 @@ function applyTheme() {
     th = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'amoled';
   }
   document.body.setAttribute('data-theme', th);
+  document.body.setAttribute('data-glass', state.glass);
+
+  const a = Math.max(0.15, Math.min(0.95, (state.glassAlpha || 75) / 100));
+  const root = document.documentElement.style;
+  if (state.glass === 'off') {
+    root.setProperty('--blur', '0px');
+    root.setProperty('--surface', th === 'light' ? '#ffffff' : (th === 'dark' ? '#161b22' : '#12151a'));
+  } else if (state.glass === 'matte') {
+    root.setProperty('--blur', Math.round(10 + (1 - a) * 18) + 'px');
+    root.setProperty('--surface', th === 'light'
+      ? `rgba(255, 255, 255, ${Math.min(0.96, a + 0.12).toFixed(2)})`
+      : `rgba(30, 34, 42, ${a.toFixed(2)})`);
+  } else {
+    root.setProperty('--blur', Math.round(14 + (1 - a) * 20) + 'px');
+    root.setProperty('--surface', th === 'light'
+      ? `rgba(255, 255, 255, ${a.toFixed(2)})`
+      : `rgba(20, 26, 33, ${a.toFixed(2)})`);
+  }
+
   const bg = th === 'light' ? '#f1f5f9' : (th === 'dark' ? '#0d1117' : '#000000');
   if (window.AndroidBridge && AndroidBridge.setSystemBars) {
     AndroidBridge.setSystemBars(bg, th === 'light');
   }
   document.querySelectorAll('#themeSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.theme));
+  document.querySelectorAll('#glassSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.glass));
   document.querySelectorAll('#sourceSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.source));
   document.querySelectorAll('#precSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.prec));
+  const sl = document.getElementById('glassSlider');
+  const sv = document.getElementById('glassVal');
+  if (sl) sl.value = state.glassAlpha;
+  if (sv) sv.textContent = state.glassAlpha + '%';
 }
 
 function fmtNum(val) {
@@ -726,6 +799,14 @@ document.getElementById('btnRefresh').onclick = () => refreshRates(false);
 document.querySelectorAll('#themeSeg .seg-btn').forEach(b => {
   b.onclick = () => { state.theme = b.dataset.val; saveState(); applyTheme(); };
 });
+document.querySelectorAll('#glassSeg .seg-btn').forEach(b => {
+  b.onclick = () => { state.glass = b.dataset.val; saveState(); applyTheme(); };
+});
+document.getElementById('glassSlider').oninput = (e) => {
+  state.glassAlpha = parseInt(e.target.value, 10);
+  saveState();
+  applyTheme();
+};
 document.querySelectorAll('#sourceSeg .seg-btn').forEach(b => {
   b.onclick = () => { state.source = b.dataset.val; saveState(); applyTheme(); refreshRates(false); };
 });
@@ -745,8 +826,18 @@ document.getElementById('btnRepo').onclick = () => {
   }
 };
 
+let lastFgFetch = 0;
+window.onAppForeground = () => {
+  const now = Date.now();
+  if (now - lastFgFetch > 4000) {
+    lastFgFetch = now;
+    refreshRates(true);
+  }
+};
+
 applyTheme();
 renderList();
+lastFgFetch = Date.now();
 refreshRates(true);
 </script>
 </body>
