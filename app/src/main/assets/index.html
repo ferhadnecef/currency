@@ -21,14 +21,12 @@
 }
 body[data-theme="dark"] {
   --bg: #0d1117;
-  --surface: rgba(22, 27, 34, 0.86);
   --surface-2: rgba(255, 255, 255, 0.06);
   --input-bg: rgba(255, 255, 255, 0.08);
   --border: rgba(255, 255, 255, 0.10);
 }
 body[data-theme="light"] {
   --bg: #f1f5f9;
-  --surface: rgba(255, 255, 255, 0.88);
   --surface-active: rgba(16, 185, 129, 0.12);
   --surface-2: rgba(15, 23, 42, 0.05);
   --input-bg: rgba(15, 23, 42, 0.06);
@@ -620,18 +618,18 @@ function applyTheme() {
   document.body.setAttribute('data-glass', state.glass);
 
   const a = Math.max(0.15, Math.min(0.95, (state.glassAlpha || 75) / 100));
-  const root = document.documentElement.style;
+  const bs = document.body.style;
   if (state.glass === 'off') {
-    root.setProperty('--blur', '0px');
-    root.setProperty('--surface', th === 'light' ? '#ffffff' : (th === 'dark' ? '#161b22' : '#12151a'));
+    bs.setProperty('--blur', '0px');
+    bs.setProperty('--surface', th === 'light' ? '#ffffff' : (th === 'dark' ? '#161b22' : '#12151a'));
   } else if (state.glass === 'matte') {
-    root.setProperty('--blur', Math.round(6 + (1 - a) * 8) + 'px');
-    root.setProperty('--surface', th === 'light'
+    bs.setProperty('--blur', Math.round(6 + (1 - a) * 8) + 'px');
+    bs.setProperty('--surface', th === 'light'
       ? `rgba(255, 255, 255, ${Math.min(0.92, a * 0.92).toFixed(2)})`
       : (th === 'dark' ? `rgba(36, 44, 56, ${a.toFixed(2)})` : `rgba(30, 34, 42, ${a.toFixed(2)})`));
   } else {
-    root.setProperty('--blur', Math.round(8 + (1 - a) * 10) + 'px');
-    root.setProperty('--surface', th === 'light'
+    bs.setProperty('--blur', Math.round(8 + (1 - a) * 10) + 'px');
+    bs.setProperty('--surface', th === 'light'
       ? `rgba(255, 255, 255, ${(a * 0.78).toFixed(2)})`
       : (th === 'dark' ? `rgba(32, 42, 54, ${(a * 0.88).toFixed(2)})` : `rgba(20, 26, 33, ${a.toFixed(2)})`));
   }
